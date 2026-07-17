@@ -2,8 +2,8 @@ import mongoose from 'mongoose'
 
 const connectDB = async () => {
   try {
-    const mongoUri = process.env.MONGO_URI || process.env.DB_URL || 'mongodb://db:27017'
-    await mongoose.connect(`${mongoUri}/deploy_db`)
+    const mongoUri = process.env.MONGO_URI
+    await mongoose.connect(`${mongoUri}`)
     console.log('MongoDB connected')
   } catch (error) {
     console.error(error)
