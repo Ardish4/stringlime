@@ -1,22 +1,22 @@
 services:
-  # client:
-  #   container_name: client
-  #   depends_on:
-  #     - server
-  #   build: ./client
-  #   ports:
-  #     - 5173:5173
-  #   environment:
-  #     - VITE_API_URL=http://localhost:3000
-  #   develop:
-  #     watch:
-  #       - path: ./client/package.json
-  #         action: rebuild
-  #       - path: ./client/package
-  #         action: rebuild
-  #       - path: ./client
-  #         target: /app
-  #         action: sync
+  client:
+    container_name: client
+    depends_on:
+      - server
+    build: ./client
+    ports:
+      - 5173:5173
+    environment:
+      - VITE_API_URL=http://localhost:3000
+    develop:
+      watch:
+        - path: ./client/package.json
+          action: rebuild
+        - path: ./client/package-lock.json
+          action: rebuild
+        - path: ./client
+          target: /app
+          action: sync
   
   server:
     container_name: server
