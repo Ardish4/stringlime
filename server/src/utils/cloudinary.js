@@ -2,6 +2,7 @@ import dotenv from 'dotenv'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { v2 as cloudinary } from 'cloudinary'
+import fs from 'fs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 dotenv.config({ path: path.resolve(__dirname, '../../.env') })
@@ -31,9 +32,20 @@ const uploadOnCloudinary = async (localFilePath) => {
 
   try {
     const result = await cloudinary.uploader.upload(localFilePath, options)
+    
+    if (fs.existsSync(localFilePath)) {
+      fs.unlinkSync(localFilePath)
+    }
+    
     return result
-  } catch (error) {
+  }
+  catch (error) {
     console.error('Cloudinary upload error:', error)
+
+    if (fs.existsSync(localFilePath)) {
+      fs.unlinkSync(localFilePath)
+    }
+
     throw new Error(error.message || 'Avatar upload failed')
   }
 }

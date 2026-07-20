@@ -22,9 +22,9 @@ const generateAccessAndRefreshTokens = async (userId) => {
 
 export const registerUser = asyncHandler( async (req, res) => {
   const { username, email, password } = req.body
-  
+  console.log(username, email, password)
   if (
-    [username, email, password].some((field) => field?.trim() === "")
+    [username, email, password].some((field) => typeof field !== 'string' || field.trim() === '')
   ) {
     throw new ApiError(400, "All fields are required")
   }
@@ -37,16 +37,17 @@ export const registerUser = asyncHandler( async (req, res) => {
     throw new ApiError(409, "User with email or username already exists")
   }
 
-  const avatarFile = req.files?.avatar?.[0] || req.file
-  const avatarLocalPath = avatarFile?.path
-  let avatar = null
-
-  if (avatarLocalPath) {
-    avatar = await uploadOnCloudinary(avatarLocalPath)
-
-    if (!avatar?.url) {
-      throw new ApiError(500, "Avatar upload failed")
-    }
+  console.log(req.file)
+  const avatarLocalPath = req.file?.path
+  
+  if (!avatarLocalPath) {
+    throw new ApiError(400, "Avatar local file path is required")
+  }
+  
+  const avatar = await uploadOnCloudinary(avatarLocalPath)
+  
+  if (!avatar) {
+    throw new ApiError(400, "Avatar file is required")
   }
 
   const user = await User.create({
@@ -71,7 +72,7 @@ export const registerUser = asyncHandler( async (req, res) => {
 
 export const loginUser = asyncHandler(async (req, res) => {
   const { username, email, password } = req.body
-
+  console.log(username, email, password)
   if (!username && !email) {
     throw new ApiError(400, "username or email is required")
   }
@@ -140,7 +141,7 @@ export const logoutUser = asyncHandler(async (req, res) => {
 })
 
 export const getAllUsers = asyncHandler(async (req, res) => {
-  const { username, email, password } = req.body
+  const { username, email, password } = req.body ?? {}
 
   console.log(username, email, password)
 })
