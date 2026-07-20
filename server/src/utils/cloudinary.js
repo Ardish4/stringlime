@@ -1,27 +1,40 @@
-import {v2 as cloudinary} from "cloudinary"
-import fs from "fs"
+import dotenv from 'dotenv'
+import path from 'path'
+import { fileURLToPath } from 'url'
+import { v2 as cloudinary } from 'cloudinary'
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+dotenv.config({ path: path.resolve(__dirname, '../../.env') })
 
-cloudinary.config({ 
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME, 
-  api_key: process.env.CLOUDINARY_API_KEY, 
-  api_secret: process.env.CLOUDINARY_API_SECRET 
-})
+const cloudinaryConfig = {
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+  secure: true,
+}
+
+if (!cloudinaryConfig.cloud_name || !cloudinaryConfig.api_key || !cloudinaryConfig.api_secret) {
+  throw new Error('Missing Cloudinary credentials. Check .env for CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET.')
+}
+
+cloudinary.config(cloudinaryConfig)
 
 const uploadOnCloudinary = async (localFilePath) => {
-  try {
-    if (!localFilePath) return null
-    
-    const response = await cloudinary.uploader.upload(localFilePath, {
-      resource_type: "auto"
-    })
-    
-    fs.unlinkSync(localFilePath)
-    return response
+  if (!localFilePath) return null
+
+  const options = {
+    resource_type: 'auto',
+    use_filename: false,
+    unique_filename: true,
+    overwrite: false,
   }
-  catch (error) {
-    fs.unlinkSync(localFilePath)
-    return null
+
+  try {
+    const result = await cloudinary.uploader.upload(localFilePath, options)
+    return result
+  } catch (error) {
+    console.error('Cloudinary upload error:', error)
+    throw new Error(error.message || 'Avatar upload failed')
   }
 }
 
