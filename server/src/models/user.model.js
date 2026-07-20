@@ -7,11 +7,16 @@ const userSchema = new mongoose.Schema({
     type: String,
     required: [true, 'Username is required'],
     unique: true,
+    lowercase: true,
+    trim: true,
+    index: true,
   },
   email: {
     type: String,
     required: [true, 'Email is required'],
     unique: true,
+    lowecase: true,
+    trim: true,
   },
   password: {
     type: String,
@@ -23,7 +28,7 @@ const userSchema = new mongoose.Schema({
   },
   displayName: {
     type: String,
-    default: "",
+    default: '',
   },
   status: {
     type: String,

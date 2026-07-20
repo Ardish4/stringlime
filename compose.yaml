@@ -20,13 +20,9 @@ services:
   
   server:
     container_name: server
-    depends_on:
-      - db
     build: ./server
     ports:
       - 3000:3000
-    environment:
-      MONGO_URI: mongodb://db:27017
     develop:
       watch:
         - path: ./server/package.json
