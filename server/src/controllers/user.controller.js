@@ -140,8 +140,63 @@ export const logoutUser = asyncHandler(async (req, res) => {
   .json(new ApiResponse(200, {}, "User logged Out"))
 })
 
-export const getAllUsers = asyncHandler(async (req, res) => {
-  const { username, email, password } = req.body ?? {}
+export const updateAvatar = asyncHandler(async (req, res) => {
+  const avatarLocalPath = req.file?.path
+  
+  if (!avatarLocalPath) {
+    throw new ApiError(400, "Avatar local file path is required")
+  }
+  
+  const avatar = await uploadOnCloudinary(avatarLocalPath)
+  
+  if (!avatar) {
+    throw new ApiError(400, "Avatar file is required")
+  }
 
-  console.log(username, email, password)
+  const updatedUser = await User.findById(req.user._id)
+  updatedUser.avatar = avatar.url
+  await updatedUser.save()
+  
+  return res.status(200).json(
+    new ApiResponse(200, updatedUser.avatar, "Avatar Updated")
+  )
+})
+
+export const deleteAvatar = asyncHandler(async (req, res) => {
+  const updatedUser = await User.findById(req.user._id)
+
+  if (!updatedUser) {
+    throw new ApiError(400, "User not found")
+  }
+
+  if (updatedUser.avatar == '') {
+    throw new ApiError(400, "Avatar not found")
+  }
+
+  await updatedUser.save()
+
+  return res.status(200).json(
+    new ApiResponse(200, updatedUser, "Avatar deleted")
+  )
+})
+
+export const updateDisplayName = asyncHandler(async (req, res) => {
+  const { displayName } = req.body
+
+  if (!displayName || displayName == '') {
+    throw new ApiError(400, "Display name is required")
+  }
+
+  const existedUser = await User.findById(req.user._id)
+
+  if (!existedUser) {
+    throw new ApiError(400, "User not found")
+  }
+
+  existedUser.displayName = displayName
+  await existedUser.save()
+
+  return res.status(200).json(
+    new ApiResponse(200, existedUser.displayName, "Display name updated")
+  )
 })
