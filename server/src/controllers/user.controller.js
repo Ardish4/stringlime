@@ -172,7 +172,7 @@ export const deleteAvatar = asyncHandler(async (req, res) => {
   if (updatedUser.avatar == '') {
     throw new ApiError(400, "Avatar not found")
   }
-
+  updatedUser.avatar = ''
   await updatedUser.save()
 
   return res.status(200).json(
@@ -198,5 +198,40 @@ export const updateDisplayName = asyncHandler(async (req, res) => {
 
   return res.status(200).json(
     new ApiResponse(200, existedUser.displayName, "Display name updated")
+  )
+})
+
+export const updateDescription = asyncHandler(async (req, res) => {
+  const { description } = req.body
+
+  if (!description || description == '') {
+    throw new ApiError(400, "Display name is required")
+  }
+
+  const existedUser = await User.findById(req.user._id)
+
+  if (!existedUser) {
+    throw new ApiError(400, "User not found")
+  }
+
+  existedUser.description = description
+  await existedUser.save()
+
+  return res.status(200).json(
+    new ApiResponse(200, existedUser.description, "Display name updated")
+  )
+})
+
+export const searchUserByUsername = asyncHandler(async (req, res) => {
+  const { username } = req.query
+
+  if (!username || typeof username !== 'string' || username.trim() === '') {
+    throw new ApiError(400, 'username query is required')
+  }
+
+  const user = await User.findOne({ username: { $regex: username, $options: 'i' } }).select('-password -refreshToken')
+
+  res.status(200).json(
+    new ApiResponse(200, user, 'User Found')
   )
 })

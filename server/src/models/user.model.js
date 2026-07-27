@@ -15,7 +15,7 @@ const userSchema = new mongoose.Schema({
     type: String,
     required: [true, 'Email is required'],
     unique: true,
-    lowecase: true,
+    lowercase: true,
     trim: true,
   },
   password: {
@@ -30,9 +30,19 @@ const userSchema = new mongoose.Schema({
     type: String,
     default: '',
   },
+  description: {
+    type: String,
+    default: '',
+  },
   status: {
     type: String,
   },
+  friends: [
+    {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User"
+    }
+  ],
   refreshToken: {
     type: String
   }

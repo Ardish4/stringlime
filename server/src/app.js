@@ -13,7 +13,9 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }))
 app.use(cookieParser())
 
 import userRouter from './routes/user.route.js'
+import requestRouter from './routes/friendRequest.route.js'
 
 app.use('/api/v1/users', userRouter)
+app.use('/api/v1/requests', requestRouter)
 
 export default app
