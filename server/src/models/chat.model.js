@@ -4,18 +4,23 @@ const chatSchema = new mongoose.Schema({
   participants: [
     {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'User'
+      ref: 'User',
+      required: true
     }
   ],
   lastMessage: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'Message'
+    ref: 'Message',
+    default: null
   },
   isGroup: {
     type: Boolean,
+    default: false
   },
   name: {
-    type: String
+    type: String,
+    trim: true,
+    default: ''
   },
   avatar: {
     type: String,

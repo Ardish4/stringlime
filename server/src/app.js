@@ -14,8 +14,12 @@ app.use(cookieParser())
 
 import userRouter from './routes/user.route.js'
 import requestRouter from './routes/friendRequest.route.js'
+import chatlistRouter from './routes/chatlist.route.js'
+import chatRouter from './routes/chat.route.js'
 
 app.use('/api/v1/users', userRouter)
 app.use('/api/v1/requests', requestRouter)
+app.use('/api/v1/chatlist', chatlistRouter)
+app.use('/api/v1/chat', chatRouter)
 
 export default app

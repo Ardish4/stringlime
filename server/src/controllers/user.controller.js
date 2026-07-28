@@ -1,4 +1,5 @@
 import User from '../models/user.model.js'
+import Chatlist from '../models/chatlist.model.js'
 import asyncHandler from '../utils/asyncHandler.js'
 import ApiResponse from '../utils/ApiResponse.js'
 import ApiError from '../utils/ApiError.js'
@@ -55,6 +56,10 @@ export const registerUser = asyncHandler( async (req, res) => {
     email,
     password,
     avatar: avatar?.url || ""
+  })
+
+  const newChatlist = await Chatlist.create({
+    userId: user._id
   })
 
   const createdUser = await User.findById(user._id).select(
