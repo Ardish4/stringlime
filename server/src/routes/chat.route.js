@@ -8,7 +8,7 @@ import {
 
 const router = Router()
 
-router.route('/createDM').post(verifyJWT, createDM)
-router.route('/createGroup').post(verifyJWT, createGroup)
+router.route('/dm').post(verifyJWT, createDM)
+router.route('/group').post(verifyJWT, createGroup)
 
 export default router

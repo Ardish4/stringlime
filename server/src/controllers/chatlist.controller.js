@@ -1,6 +1,7 @@
 import User from '../models/user.model.js'
 import Chat from '../models/chat.model.js'
 import Chatlist from '../models/chatlist.model.js'
+import Message from '../models/message.model.js'
 import asyncHandler from '../utils/asyncHandler.js'
 import ApiResponse from '../utils/ApiResponse.js'
 import ApiError from '../utils/ApiError.js'
@@ -58,4 +59,12 @@ export const removeChat = asyncHandler(async (req, res) => {
   return res
     .status(200)
     .json(new ApiResponse(200, updatedChatlist, "Chat removed from chatlist successfully"))
+})
+
+export const getChats = asyncHandler(async (req, res) => {
+  const chatlist = await Chatlist.findOne({ userId: req.user._id }).select('chats')
+
+  return res.status(200).json(
+    new ApiResponse(200, chatlist, "chats fetched")
+  )
 })

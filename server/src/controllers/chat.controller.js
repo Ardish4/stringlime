@@ -57,4 +57,186 @@ export const createGroup = asyncHandler(async (req, res) => {
   )
 })
 
+export const blockDM = asyncHandler(async (req, res) => {
+  const { chatId } = req.body
 
+  if (!chatId) {
+    throw new ApiError("ChatID is required")
+  }
+
+  const chat = await Chat.findByIdAndUpdate(
+    chatId,
+    {
+      $set: { block: true }
+    },
+    {
+      new: true
+    }
+  )
+
+  return res.status(200).json(
+    new ApiResponse(200, chat, "Chat blocked")
+  )
+})
+
+export const unblockDM = asyncHandler(async (req, res) => {
+  const { chatId } = req.body
+
+  if (!chatId) {
+    throw new ApiError("ChatID is required")
+  }
+
+  const chat = await Chat.findByIdAndUpdate(
+    chatId,
+    {
+      $set: { block: false }
+    },
+    {
+      new: true
+    }
+  )
+
+  return res.status(200).json(
+    new ApiResponse(200, chat, "Chat unblocked")
+  )
+})
+
+export const addMembers = asyncHandler(async (req, res) => {
+  const { memberIds } = req.body
+  const { chatId } = req.params
+
+  if (!Array.isArray(memberIds) || memberIds.length === 0) {
+    return res.status(400).json({
+      success: false,
+      message: 'memberIds must be a non-empty array of user IDs.'
+    })
+  }
+
+  const chat = await Chat.findById(chatId);
+
+  if (!chat) {
+    return res.status(404).json({
+      success: false,
+      message: 'Chat not found.'
+    })
+  }
+
+  if (!chat.isGroup) {
+    return res.status(400).json({
+      success: false,
+      message: 'Cannot add members to a 1-on-1 direct chat.'
+    })
+  }
+
+  if (chat.groupAdmin?.toString() !== req.user._id.toString()) {
+    return res.status(403).json({
+      success: false,
+      message: 'Only the group admin is allowed to add members.'
+    })
+  }
+
+  const updatedChat = await Chat.findByIdAndUpdate(
+    chatId,
+    {
+      $addToSet: {
+        participants: { $each: memberIds }
+      }
+    },
+    { new: true }
+  )
+  .populate('participants', 'name avatar email')
+  .populate('groupAdmin', 'name avatar email')
+  .populate('lastMessage')
+
+  return res.status(200).json({
+    success: true,
+    message: 'Members added successfully.',
+    data: updatedChat
+  })
+})
+
+export const removeMember = asyncHandler(async (req, res) => {
+  const { memberId } = req.body;
+  const { chatId } = req.params; // Expecting route parameter like DELETE /api/chats/:chatId/members
+
+  // 1. Validate payload
+  if (!memberId) {
+    return res.status(400).json({
+      success: false,
+      message: 'memberId is required.'
+    });
+  }
+
+  // 2. Fetch the target chat
+  const chat = await Chat.findById(chatId);
+
+  if (!chat) {
+    return res.status(404).json({
+      success: false,
+      message: 'Chat not found.'
+    });
+  }
+
+  // 3. Ensure it is a group chat
+  if (!chat.isGroup) {
+    return res.status(400).json({
+      success: false,
+      message: 'Cannot remove members from a 1-on-1 direct chat.'
+    });
+  }
+
+  const requestingUserId = req.user._id.toString();
+  const isSelfRemoval = requestingUserId === memberId.toString();
+  const isAdmin = chat.groupAdmin?.toString() === requestingUserId;
+
+  // 4. Authorization: Only admin can kick members; non-admins can only remove themselves (leave)
+  if (!isAdmin && !isSelfRemoval) {
+    return res.status(403).json({
+      success: false,
+      message: 'Only the group admin can remove other members.'
+    });
+  }
+
+  // 5. Verify the user is actually in the group
+  const isMemberInGroup = chat.participants.some(
+    (id) => id.toString() === memberId.toString()
+  );
+
+  if (!isMemberInGroup) {
+    return res.status(400).json({
+      success: false,
+      message: 'User is not a member of this group.'
+    });
+  }
+
+  // 6. Handle Admin Transfer if the admin is leaving/removed
+  let updatedAdmin = chat.groupAdmin;
+  const remainingParticipants = chat.participants.filter(
+    (id) => id.toString() !== memberId.toString()
+  );
+
+  if (chat.groupAdmin?.toString() === memberId.toString()) {
+    // Pass admin rights to the next oldest member in the array (or null if empty)
+    updatedAdmin = remainingParticipants.length > 0 ? remainingParticipants[0] : null;
+  }
+
+  // 7. Remove member atomically using $pull
+  const updatedChat = await Chat.findByIdAndUpdate(
+    chatId,
+    {
+      $pull: { participants: memberId },
+      $set: { groupAdmin: updatedAdmin }
+    },
+    { new: true }
+  )
+    .populate('participants', 'name avatar email')
+    .populate('groupAdmin', 'name avatar email')
+    .populate('lastMessage');
+
+  return res.status(200).json(
+    new ApiResponse(
+      200, updatedChat,
+      isSelfRemoval ? 'Successfully left the group.' : 'Member removed successfully.'
+    )
+  )
+})
