@@ -22,7 +22,7 @@ export const createDM = asyncHandler(async (req, res) => {
 
   if (existingChat) {
     return res.status(200).json(
-      new ApiResponse(200, chat, "Chat retrieved")
+      new ApiResponse(200, existingChat, "Chat retrieved")
     )
   }
 
