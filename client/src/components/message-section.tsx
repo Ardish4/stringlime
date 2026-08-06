@@ -1,5 +1,5 @@
 import { ArrowLeft } from "lucide-react"
-
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 
@@ -46,11 +46,11 @@ const MessageSection = ({ activeThread, onBack }: MessageSectionProps) => {
         </div>
 
         <Badge variant="secondary" className="ml-auto">
-          {activeThread.online ? "Active" : "Idle"}
+          {activeThread.online ? "Active" : "Inactive"}
         </Badge>
       </header>
 
-      <section className="min-h-0 flex-1 overflow-y-auto bg-transparent p-4 sm:p-6">
+      <ScrollArea className="min-h-0 flex-1 bg-transparent p-4 sm:p-6">
         <div className="space-y-4">
           {activeThread.messages.map((message) => (
             <div key={message.id} className={message.fromMe ? "flex justify-end" : "flex justify-start"}>
@@ -69,7 +69,8 @@ const MessageSection = ({ activeThread, onBack }: MessageSectionProps) => {
             </div>
           ))}
         </div>
-      </section>
+        <ScrollBar orientation="vertical" />
+      </ScrollArea>
 
       <footer className="mt-auto border-t border-border/60 bg-background/80 p-3 backdrop-blur sm:p-4">
         <div className="flex items-center gap-2 rounded-full border border-border bg-background/90 px-3 py-2 shadow-sm">

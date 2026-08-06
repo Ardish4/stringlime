@@ -15,6 +15,9 @@ const messageThreads: Record<string, ChatThread> = {
       { id: "4", text: "That sounds perfect. I’ll test it on both small and large screens next.", fromMe: true, timestamp: "09:29" },
       { id: "5", text: "Please let me know if you want any animation tweaks before we ship.", fromMe: false, timestamp: "09:31" },
       { id: "6", text: "I’m happy with it. Let’s keep the interaction simple and polished.", fromMe: true, timestamp: "09:33" },
+      { id: "7", text: "Absolutely. I’ll also make sure the transitions feel smooth on lower-end devices.", fromMe: false, timestamp: "09:35" },
+      { id: "8", text: "That’s a great idea. I’ll run some tests on older phones and tablets.", fromMe: true, timestamp: "09:37" },
+      { id: "9", text: "Thanks! I’ll also check the performance on different browsers.", fromMe: false, timestamp: "09:39" },
     ],
   },
   david: {

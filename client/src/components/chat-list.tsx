@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge"
-
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
 import ChatItem, { type ChatItemData } from "./chat-item"
 
 type ChatListProps = {
@@ -103,8 +103,8 @@ const ChatList = ({
   const unreadCount = chats.filter((chat) => (chat.unreadCount ?? 0) > 0).length
 
   return (
-    <div className="flex h-full flex-col bg-background/95">
-      <div className="flex items-center justify-between border-b border-border/60 px-4 py-3 sm:px-5">
+    <div className="flex h-full w-full flex-col overflow-hidden bg-background/95">
+      <div className="flex shrink-0 items-center justify-between border-b border-border/60 px-4 py-3 sm:px-5">
         <div>
           <p className="text-sm font-semibold text-foreground">{title}</p>
           <p className="text-xs text-muted-foreground">{subtitle}</p>
@@ -114,8 +114,9 @@ const ChatList = ({
         </Badge>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-2 py-2 sm:px-3">
-        <div className="space-y-1">
+      {/* OVERRIDE: [&_[data-radix-scroll-area-viewport]>div]:!block stops the inner table layout from breaking truncation */}
+      <ScrollArea className="flex-1 min-h-0 w-full [&_[data-radix-scroll-area-viewport]>div]:!block">
+        <div className="space-y-1 p-2 pr-3 sm:p-3 sm:pr-4">
           {chats.map((chat) => (
             <ChatItem
               key={chat.id}
@@ -125,7 +126,8 @@ const ChatList = ({
             />
           ))}
         </div>
-      </div>
+        <ScrollBar orientation="vertical" />
+      </ScrollArea>
     </div>
   )
 }
