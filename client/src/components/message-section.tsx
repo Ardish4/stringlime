@@ -1,6 +1,6 @@
 import { ArrowLeft, EllipsisVertical } from "lucide-react"
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,18 +10,21 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
 import {
-  Message,
-  MessageAvatar,
-  MessageContent,
-  MessageFooter,
-} from "@/components/ui/message"
-import {
-  Bubble,
-  BubbleContent,
-  BubbleGroup,
-  BubbleReactions,
-} from "@/components/ui/bubble"
+  Sheet,
+  SheetTrigger,
+  SheetContent,
+  SheetHeader,
+  SheetFooter,
+  SheetTitle,
+  SheetDescription,
+  SheetClose,
+} from "@/components/ui/sheet"
+import { Message, MessageContent } from "@/components/ui/message"
+import { Bubble, BubbleContent } from "@/components/ui/bubble"
 import { Marker, MarkerContent } from "@/components/ui/marker"
+
+import ProfileSection from "./profile-section"
+import { Separator } from "./ui/separator"
 
 export type ChatMessage = {
   id: string
@@ -122,19 +125,27 @@ const MessageSection = ({ activeThread, onBack }: MessageSectionProps) => {
           </div>
         </div>
 
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild className="ml-auto">
-            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full ml-auto">
               <EllipsisVertical />
             </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent>
-            <DropdownMenuGroup>
-              <DropdownMenuItem>Profile</DropdownMenuItem>
-              <DropdownMenuItem>Block</DropdownMenuItem>
-            </DropdownMenuGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
+          </SheetTrigger>
+
+          <SheetContent side="right" className="w-screen max-w-md">
+            <SheetHeader>
+              <SheetTitle className="select-none">Contact Info</SheetTitle>
+              <SheetDescription className="select-none">
+                View profile details and quick actions for this conversation.
+              </SheetDescription>
+            </SheetHeader>
+            <ProfileSection />
+            <SheetFooter>
+              <Separator />
+              <Button variant="destructive">Block</Button>
+            </SheetFooter>
+          </SheetContent>
+        </Sheet>
       </header>
 
       <ScrollArea className="min-h-0 flex-1 bg-transparent p-4 sm:p-6">
