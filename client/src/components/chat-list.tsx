@@ -1,5 +1,7 @@
 import { Badge } from "@/components/ui/badge"
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
+import { MessageSquare } from "lucide-react"
+
 import ChatItem, { type ChatItemData } from "./chat-item"
 
 type ChatListProps = {
@@ -95,24 +97,32 @@ const defaultChats: ChatItemData[] = [
 
 const ChatList = ({
   chats = defaultChats,
-  title = "Messages",
-  subtitle = "Recent conversations",
   selectedChatId,
   onSelectChat,
 }: ChatListProps) => {
-  const unreadCount = chats.filter((chat) => (chat.unreadCount ?? 0) > 0).length
-
   return (
     <div className="flex h-full w-full flex-col overflow-hidden bg-background/95">
-      <div className="flex shrink-0 items-center justify-between border-b border-border/60 px-4 py-3 sm:px-5">
-        <div>
-          <p className="text-sm font-semibold text-foreground">{title}</p>
-          <p className="text-xs text-muted-foreground">{subtitle}</p>
+      <div className="flex shrink-0 items-center justify-between p-4 sm:px-5">
+        <div className="flex items-center gap-2 text-xl font-bold tracking-tighter text-foreground">
+          <div className="w-8 h-8 bg-primary rounded-xl flex items-center justify-center shadow-sm shadow-primary/20">
+            <MessageSquare className="w-4 h-4 text-primary-foreground" />
+          </div>
+          Stringlime
         </div>
-        <Badge variant="secondary" className="rounded-full px-2.5">
-          {unreadCount}
-        </Badge>
       </div>
+
+      {/* Badges */}
+      {/* <div className="flex items-center gap-2 px-4 py-2 sm:px-5">
+        <Badge variant="default">
+          All
+        </Badge>
+        <Badge variant="outline">
+          Unread
+        </Badge>
+        <Badge variant="outline">
+          Group
+        </Badge>
+      </div> */}
 
       {/* OVERRIDE: [&_[data-radix-scroll-area-viewport]>div]:!block stops the inner table layout from breaking truncation */}
       <ScrollArea className="flex-1 min-h-0 w-full [&_[data-radix-scroll-area-viewport]>div]:!block">

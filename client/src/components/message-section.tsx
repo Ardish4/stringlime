@@ -1,7 +1,27 @@
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, EllipsisVertical } from "lucide-react"
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Button } from "@/components/ui/button"
+import {
+  Message,
+  MessageAvatar,
+  MessageContent,
+  MessageFooter,
+} from "@/components/ui/message"
+import {
+  Bubble,
+  BubbleContent,
+  BubbleGroup,
+  BubbleReactions,
+} from "@/components/ui/bubble"
+import { Marker, MarkerContent } from "@/components/ui/marker"
 
 export type ChatMessage = {
   id: string
@@ -22,10 +42,67 @@ type MessageSectionProps = {
   onBack?: () => void
 }
 
+const messages: ChatMessage[] = [
+  {
+    id: "1",
+    text: "Hey, how's it going?",
+    fromMe: false,
+    timestamp: "2023-08-01T10:00:00Z",
+  },
+  {
+    id: "2",
+    text: "It's going well, thanks for asking!",
+    fromMe: true,
+    timestamp: "2023-08-01T10:02:00Z",
+  },
+  {
+    id: "3",
+    text: "What about you?",
+    fromMe: false,
+    timestamp: "2023-08-01T10:03:00Z",
+  },
+  {
+    id: "4",
+    text: "I'm doing great! Just working on a new project.",
+    fromMe: true,
+    timestamp: "2023-08-01T10:05:00Z",
+  },
+  {
+    id: "5",
+    text: "That's awesome! What kind of project is it?",
+    fromMe: false,
+    timestamp: "2023-08-01T10:06:00Z",
+  },
+  {
+    id: "6",
+    text: "It's a web application for managing tasks and projects.",
+    fromMe: true,
+    timestamp: "2023-08-01T10:08:00Z",
+  },
+  {
+    id: "7",
+    text: "Sounds interesting! I'd love to see it when it's ready.",
+    fromMe: false,
+    timestamp: "2023-08-01T10:09:00Z",
+  },
+  {
+    id: "8",
+    text: "Absolutely! I'll send you a link once it's live.",
+    fromMe: true,
+    timestamp: "2023-08-01T10:10:00Z",
+  },
+  {
+    id: "9",
+    text: "Great! Looking forward to it.",
+    fromMe: false,
+    timestamp: "2023-08-01T10:11:00Z",
+  }
+]
+
 const MessageSection = ({ activeThread, onBack }: MessageSectionProps) => {
   return (
     <div className="flex h-full min-h-0 w-full flex-col overflow-hidden">
-      <header className="flex items-center gap-3 border-b border-border/60 bg-background/80 px-4 py-4 backdrop-blur sm:px-6">
+      <header className="flex items-center gap-3 border-b border-border/60 bg-background/50 px-4 py-3 backdrop-blur sm:px-6">
         <button
           type="button"
           onClick={onBack}
@@ -45,34 +122,51 @@ const MessageSection = ({ activeThread, onBack }: MessageSectionProps) => {
           </div>
         </div>
 
-        <Badge variant="secondary" className="ml-auto">
-          {activeThread.online ? "Active" : "Inactive"}
-        </Badge>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild className="ml-auto">
+            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
+              <EllipsisVertical />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuGroup>
+              <DropdownMenuItem>Profile</DropdownMenuItem>
+              <DropdownMenuItem>Block</DropdownMenuItem>
+            </DropdownMenuGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </header>
 
       <ScrollArea className="min-h-0 flex-1 bg-transparent p-4 sm:p-6">
         <div className="space-y-4">
-          {activeThread.messages.map((message) => (
-            <div key={message.id} className={message.fromMe ? "flex justify-end" : "flex justify-start"}>
-              <div
-                className={
-                  message.fromMe
-                    ? "max-w-[75%] rounded-2xl rounded-br-md bg-primary/90 px-4 py-3 text-primary-foreground shadow-sm"
-                    : "max-w-[75%] rounded-2xl rounded-bl-md border border-border/50 bg-background/85 px-4 py-3 shadow-sm"
-                }
-              >
-                <p className="text-sm leading-6">{message.text}</p>
-                <p className={message.fromMe ? "mt-1 text-[11px] text-primary-foreground/80" : "mt-1 text-[11px] text-muted-foreground"}>
-                  {message.timestamp}
-                </p>
-              </div>
-            </div>
-          ))}
+          <div className="flex w-full flex-col gap-4 ">
+            {messages.map((message) => (
+              <Message align={message.fromMe ? "end" : "start"} key={message.id}>
+                {/* <MessageAvatar>
+                  <Avatar>
+                    <AvatarImage src="/avatars/10.png" alt="@me" />
+                    <AvatarFallback>ME</AvatarFallback>
+                  </Avatar>
+                </MessageAvatar> */}
+                <MessageContent>
+                  <Bubble variant={message.fromMe ? "default" : "secondary"}>
+                    <BubbleContent >{message.text}</BubbleContent>
+                  </Bubble>
+                </MessageContent>
+              </Message>
+            ))}
+            
+            {/* <Marker role="status">
+              <MarkerContent className="shimmer">
+                <span className="font-medium">Oliver</span> is typing...
+              </MarkerContent>
+            </Marker> */}
+          </div>
         </div>
         <ScrollBar orientation="vertical" />
       </ScrollArea>
 
-      <footer className="mt-auto border-t border-border/60 bg-background/80 p-3 backdrop-blur sm:p-4">
+      <footer className="mt-auto border-t border-border/60 bg-background/50 p-3 backdrop-blur sm:p-3">
         <div className="flex items-center gap-2 rounded-full border border-border bg-background/90 px-3 py-2 shadow-sm">
           <input
             type="text"
