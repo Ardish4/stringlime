@@ -1,8 +1,22 @@
-import { Badge } from "@/components/ui/badge"
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
 import { MessageSquare } from "lucide-react"
+import { Field } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import { Button } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  DialogClose
+} from "@/components/ui/dialog"
+import { UserRoundPlus } from "lucide-react"
 
 import ChatItem, { type ChatItemData } from "./chat-item"
+import UserCard from "./user-card"
 
 type ChatListProps = {
   chats?: ChatItemData[]
@@ -101,14 +115,21 @@ const ChatList = ({
   onSelectChat,
 }: ChatListProps) => {
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden bg-background/95">
+    <div className="flex h-full w-full flex-col overflow-hidden select-none bg-background/95">
       <div className="flex shrink-0 items-center justify-between p-4 sm:px-5">
-        <div className="flex items-center gap-2 text-xl font-bold tracking-tighter text-foreground">
+        <div className="flex justify-center items-center gap-2">
           <div className="w-8 h-8 bg-primary rounded-xl flex items-center justify-center shadow-sm shadow-primary/20">
             <MessageSquare className="w-4 h-4 text-primary-foreground" />
           </div>
-          Stringlime
+          <p className="text-xl font-bold tracking-tighter text-foreground">Stringlime</p>
         </div>
+      </div>
+
+      <div className="space-y-1 px-4">
+        <Field orientation="horizontal">
+          <Input type="search" placeholder="Search contacts..." />
+          <Button>Search</Button>
+        </Field>
       </div>
 
       {/* Badges */}
@@ -136,6 +157,34 @@ const ChatList = ({
             />
           ))}
         </div>
+        
+        <Dialog>
+          <form>
+            <DialogTrigger asChild>
+              <Button aria-label="New chat" onClick={() => console.log('New chat')} className="absolute bottom-10 right-8 z-20 rounded-full w-12 h-12 p-0 flex items-center justify-center shadow-2xl bg-primary text-primary-foreground">
+                <UserRoundPlus className="w-6 h-6" />
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-sm">
+              <DialogHeader>
+                <DialogTitle>Search People</DialogTitle>
+                <DialogDescription>
+                  Search usernames starting by @
+                </DialogDescription>
+              </DialogHeader>
+              <Field orientation="horizontal">
+                <Input type="search" placeholder="Search..." />
+                <Button>Search</Button>
+              </Field>
+              <UserCard />
+              <DialogFooter>
+                <DialogClose asChild>
+                  <Button variant="outline">Cancel</Button>
+                </DialogClose>
+              </DialogFooter>
+            </DialogContent>
+          </form>
+        </Dialog>
         <ScrollBar orientation="vertical" />
       </ScrollArea>
     </div>

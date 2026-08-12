@@ -105,7 +105,7 @@ const messages: ChatMessage[] = [
 const MessageSection = ({ activeThread, onBack }: MessageSectionProps) => {
   return (
     <div className="flex h-full min-h-0 w-full flex-col overflow-hidden">
-      <header className="flex items-center gap-3 border-b border-border/60 bg-background/50 px-4 py-3 backdrop-blur sm:px-6">
+      <header className="flex items-center gap-3 border-b border-border/60 bg-transparent px-4 py-3 backdrop-blur sm:px-6">
         <button
           type="button"
           onClick={onBack}
@@ -177,7 +177,7 @@ const MessageSection = ({ activeThread, onBack }: MessageSectionProps) => {
         <ScrollBar orientation="vertical" />
       </ScrollArea>
 
-      <footer className="mt-auto border-t border-border/60 bg-background/50 p-3 backdrop-blur sm:p-3">
+      <footer className="mt-auto border-t border-border/60 bg-transparent p-3 backdrop-blur sm:p-3">
         <div className="flex items-center gap-2 rounded-full border border-border bg-background/90 px-3 py-2 shadow-sm">
           <input
             type="text"
