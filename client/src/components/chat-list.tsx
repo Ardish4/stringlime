@@ -13,10 +13,15 @@ import {
   DialogFooter,
   DialogClose
 } from "@/components/ui/dialog"
-import { UserRoundPlus } from "lucide-react"
+import { UserRoundPlus, LogOut, Bell } from "lucide-react"
+
+import axios from "axios"
+import { useNavigate } from "react-router"
+import { useAuth } from "@/context/AuthContext"
 
 import ChatItem, { type ChatItemData } from "./chat-item"
 import UserCard from "./user-card"
+import FriendRequests from "./friend-requests"
 
 type ChatListProps = {
   chats?: ChatItemData[]
@@ -114,14 +119,61 @@ const ChatList = ({
   selectedChatId,
   onSelectChat,
 }: ChatListProps) => {
+  const navigate = useNavigate()
+  const auth = useAuth()
+
+  const handleLogout = async () => {
+    try {
+      // Call server logout route (server expects cookies)
+      await axios.post('/api/v1/users/logout', {}, { withCredentials: true })
+    }
+    catch(e) {
+      console.log('Logout request failed', e)
+    }
+    // Clear client auth state regardless of server response
+    auth.logout()
+    navigate('/login')
+  }
+
   return (
     <div className="flex h-full w-full flex-col overflow-hidden select-none bg-background/95">
       <div className="flex shrink-0 items-center justify-between p-4 sm:px-5">
-        <div className="flex justify-center items-center gap-2">
+        <div className="flex justify-center items-center gap-2 w-full">
           <div className="w-8 h-8 bg-primary rounded-xl flex items-center justify-center shadow-sm shadow-primary/20">
             <MessageSquare className="w-4 h-4 text-primary-foreground" />
           </div>
           <p className="text-xl font-bold tracking-tighter text-foreground">Stringlime</p>
+          <div className="ml-auto">
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button variant='ghost'>
+                  <Bell />
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Notifications</DialogTitle>
+                  <DialogDescription>
+                    Here you can access all the friend requests from other persons.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="-mx-4 no-scrollbar max-h-[50vh] overflow-y-auto px-4">
+                  <FriendRequests />
+                </div>
+                <DialogFooter>
+                  <DialogClose asChild>
+                    <Button variant="outline">Close</Button>
+                  </DialogClose>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+            <Button onClick={(e) => {
+              e.preventDefault()
+              handleLogout()
+            }} variant='ghost'>
+              <LogOut />
+            </Button>
+          </div>
         </div>
       </div>
 

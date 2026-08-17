@@ -47,13 +47,10 @@ export const sendFriendRequest = asyncHandler(async (req, res) => {
 export const getPendingRequest = asyncHandler(async (req, res) => {
   const pendingRequests = await FriendRequest.find({
     status: 'pending',
-    $or: [
-      { sender: req.user._id },
-      { recipient: req.user._id }
-    ]
+    recipient: req.user._id
   }).select('_id sender')
-  // .populate('sender', 'username avatar displayName')
-  // .populate('recipient', 'username avatar displayName')
+  .populate('sender', 'username avatar displayName')
+  .populate('recipient', 'username avatar displayName')
 
   return res.status(200).json(
     new ApiResponse(200, pendingRequests, "Pending requests fetched")

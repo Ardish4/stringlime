@@ -14,11 +14,39 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { useState } from "react"
+import axios from 'axios'
+import { useNavigate, Link } from "react-router"
 
 const SignupForm = ({
   className,
   ...props
 }: React.ComponentProps<"div">) => {
+  const navigate = useNavigate()
+  const [ username, setUsername ] = useState('')
+  const [ email, setEmail ] = useState('')
+  const [ password, setPassword ] = useState('')
+  const [ confirmPassword, setConfirmPassword ] = useState('')
+
+  const handleSubmit = async () => {
+    try {
+      if (password !== confirmPassword) {
+        alert("Passwords do not match!")
+        return
+      }
+      
+      await axios.post("/api/v1/users/register", {
+        username: username,
+        email: email,
+        password: password
+      })
+      navigate("/login")
+    }
+    catch (e) {
+      console.error(e)
+    }
+  }
+
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
@@ -29,11 +57,18 @@ const SignupForm = ({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form>
+          <form method="POST" onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
             <FieldGroup>
               <Field>
                 <FieldLabel htmlFor="username">Username</FieldLabel>
-                <Input id="username" type="text" placeholder="John Doe" required />
+                <Input
+                  id="username"
+                  type="text"
+                  placeholder="John Doe"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  required
+                />
               </Field>
               <Field>
                 <FieldLabel htmlFor="email">Email</FieldLabel>
@@ -41,6 +76,8 @@ const SignupForm = ({
                   id="email"
                   type="email"
                   placeholder="m@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   required
                 />
               </Field>
@@ -48,13 +85,25 @@ const SignupForm = ({
                 <Field className="grid grid-cols-2 gap-4">
                   <Field>
                     <FieldLabel htmlFor="password">Password</FieldLabel>
-                    <Input id="password" type="password" required />
+                    <Input
+                      id="password"
+                      type="password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                    />
                   </Field>
                   <Field>
                     <FieldLabel htmlFor="confirm-password">
                       Confirm Password
                     </FieldLabel>
-                    <Input id="confirm-password" type="password" required />
+                    <Input
+                      id="confirm-password"
+                      type="password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      required
+                    />
                   </Field>
                 </Field>
                 <FieldDescription>
@@ -64,7 +113,7 @@ const SignupForm = ({
               <Field>
                 <Button type="submit">Create Account</Button>
                 <FieldDescription className="text-center">
-                  Already have an account? <a href="/login">Log in</a>
+                  Already have an account? <Link to="/login">Log in</Link>
                 </FieldDescription>
               </Field>
             </FieldGroup>

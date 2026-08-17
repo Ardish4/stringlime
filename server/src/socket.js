@@ -9,7 +9,7 @@ let io
 export const initializeSocket = (server) => {
   io = new Server(server, {
     cors: {
-      origin: process.env.CORS_ORIGIN,
+      origin: process.env.CORS_ORIGIN?.split(',').map((s) => s.trim()),
       credentials: true,
     }
   })

@@ -38,24 +38,24 @@ export const registerUser = asyncHandler( async (req, res) => {
     throw new ApiError(409, "User with email or username already exists")
   }
 
-  console.log(req.file)
-  const avatarLocalPath = req.file?.path
+  // console.log(req.file)
+  // const avatarLocalPath = req.file?.path
   
-  if (!avatarLocalPath) {
-    throw new ApiError(400, "Avatar local file path is required")
-  }
+  // if (!avatarLocalPath) {
+  //   throw new ApiError(400, "Avatar local file path is required")
+  // }
   
-  const avatar = await uploadOnCloudinary(avatarLocalPath)
+  // const avatar = await uploadOnCloudinary(avatarLocalPath)
   
-  if (!avatar) {
-    throw new ApiError(400, "Avatar file is required")
-  }
+  // if (!avatar) {
+  //   throw new ApiError(400, "Avatar file is required")
+  // }
 
   const user = await User.create({
     username,
     email,
     password,
-    avatar: avatar?.url || ""
+    // avatar: avatar?.url || ""
   })
 
   const newChatlist = await Chatlist.create({
@@ -76,14 +76,14 @@ export const registerUser = asyncHandler( async (req, res) => {
 })
 
 export const loginUser = asyncHandler(async (req, res) => {
-  const { username, email, password } = req.body
-  console.log(username, email, password)
-  if (!username && !email) {
+  const { email, password } = req.body
+
+  if (!email) {
     throw new ApiError(400, "username or email is required")
   }
-  
+
   const user = await User.findOne({
-    $or: [{username}, {email}]
+    email
   })
 
   if (!user) {
