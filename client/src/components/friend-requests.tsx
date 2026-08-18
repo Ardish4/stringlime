@@ -7,6 +7,7 @@ import axios from "axios"
 const FriendRequest = () => {
   const [ requests, setRequests ] = useState([])
   const [ loading, setLoading ] = useState(true)
+  const [ processingIds, setProcessingIds ] = useState<string[]>([])
 
   useEffect(() => {
     const fetchRequests = async () => {
@@ -15,13 +16,42 @@ const FriendRequest = () => {
         const res = await axios.get("/api/v1/requests/pending")
         const data = Array.isArray(res?.data?.data) ? res.data.data : []
         setRequests(data)
+        console.log(data)
         setLoading(false)
       } catch (err) {
         console.error(err)
+        setLoading(false)
       }
     }
     fetchRequests()
   }, [])
+
+  const startProcessing = (id: string) => setProcessingIds(prev => [...prev, id])
+  const stopProcessing = (id: string) => setProcessingIds(prev => prev.filter(x => x !== id))
+
+  const handleAcceptRequest = async (requestId: string) => {
+    startProcessing(requestId)
+    try {
+      await axios.post('/api/v1/requests/accept', { requestId })
+      setRequests(prev => prev.filter((r: any) => r._id !== requestId))
+    } catch (err) {
+      console.error('Accept error', err)
+    } finally {
+      stopProcessing(requestId)
+    }
+  }
+
+  const handleRejectRequest = async (requestId: string) => {
+    startProcessing(requestId)
+    try {
+      await axios.post('/api/v1/requests/reject', { requestId })
+      setRequests(prev => prev.filter((r: any) => r._id !== requestId))
+    } catch (err) {
+      console.error('Reject error', err)
+    } finally {
+      stopProcessing(requestId)
+    }
+  }
 
   return (
     <div>
@@ -42,22 +72,29 @@ const FriendRequest = () => {
             <p className='font-mono text-xs text-muted-foreground'>@{req.sender?.username || "unknown"}</p>
           </div>
           <div className='ml-auto space-x-1'>
-            <Button variant='destructive'>
-              <X />
+            <Button variant='destructive' onClick={() => handleRejectRequest(req._id)} disabled={processingIds.includes(req._id)} aria-label={`Reject ${req._id}`}>
+              {processingIds.includes(req._id) ? <Loader className="animate-spin" /> : <X />}
             </Button>
-            <Button variant='default'>
-              <Check />
+            <Button variant='default' onClick={() => handleAcceptRequest(req._id)} disabled={processingIds.includes(req._id)} aria-label={`Accept ${req._id}`}>
+              {processingIds.includes(req._id) ? <Loader className="animate-spin" /> : <Check />}
             </Button>
           </div>
         </div>
       ))}
-      {
-        loading
-        ? <div className="flex justify-center items-center">
+
+      {/* loading state */}
+      {loading ? (
+        <div className="flex justify-center items-center">
           <Loader />
         </div>
-        :null
-      }
+      ) : null}
+
+      {/* no results fallback */}
+      {!loading && requests.length === 0 ? (
+        <div className="flex justify-center items-center">
+          <p>No notifications found</p>
+        </div>
+      ) : null}
     </div>
   )
 }
