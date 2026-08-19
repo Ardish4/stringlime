@@ -16,12 +16,13 @@ import {
 import { UserRoundPlus, LogOut, Bell } from "lucide-react"
 
 import axios from "axios"
-import { useNavigate } from "react-router"
+import { data, useNavigate } from "react-router"
 import { useAuth } from "@/context/AuthContext"
 
 import ChatItem, { type ChatItemData } from "./chat-item"
 import UserCard from "./user-card"
 import FriendRequests from "./friend-requests"
+import { useState } from "react"
 
 type ChatListProps = {
   chats?: ChatItemData[]
@@ -121,6 +122,13 @@ const ChatList = ({
 }: ChatListProps) => {
   const navigate = useNavigate()
   const auth = useAuth()
+  const [usernameInput, setUsernameInput] = useState("")
+  const [user, setUser] = useState({
+    _id: "",
+    displayName: "",
+    username: "",
+    avatar: ""
+  })
 
   const handleLogout = async () => {
     try {
@@ -133,6 +141,19 @@ const ChatList = ({
     // Clear client auth state regardless of server response
     auth.logout()
     navigate('/login')
+  }
+
+  const handleSearchUsers = async () => {
+    if (!usernameInput) return
+    const res = await axios.get(`/api/v1/users/search?username=${usernameInput}`)
+    const data = res.data.data
+    if (data._id == "") return
+    setUser({
+      _id: data._id,
+      displayName: data.displayName,
+      username: data.username,
+      avatar: data.avatar,
+    })
   }
 
   return (
@@ -162,7 +183,7 @@ const ChatList = ({
                 </div>
                 <DialogFooter>
                   <DialogClose asChild>
-                    <Button variant="outline">Close</Button>
+                    <Button variant="outline" onClick={() => setUsernameInput('')}>Close</Button>
                   </DialogClose>
                 </DialogFooter>
               </DialogContent>
@@ -213,7 +234,7 @@ const ChatList = ({
         <Dialog>
           <form>
             <DialogTrigger asChild>
-              <Button aria-label="New chat" onClick={() => console.log('New chat')} className="absolute bottom-10 right-8 z-20 rounded-full w-12 h-12 p-0 flex items-center justify-center shadow-2xl bg-primary text-primary-foreground">
+              <Button aria-label="New chat" className="absolute bottom-10 right-8 z-20 rounded-full w-12 h-12 p-0 flex items-center justify-center shadow-2xl bg-primary text-primary-foreground">
                 <UserRoundPlus className="w-6 h-6" />
               </Button>
             </DialogTrigger>
@@ -225,10 +246,18 @@ const ChatList = ({
                 </DialogDescription>
               </DialogHeader>
               <Field orientation="horizontal">
-                <Input type="search" placeholder="Search..." />
-                <Button>Search</Button>
+                <Input type="search" value={usernameInput} onChange={(e) => setUsernameInput(e.target.value)} placeholder="Search..." />
+                <Button onClick={handleSearchUsers}>Search</Button>
               </Field>
-              <UserCard />
+              {user._id != ""
+                ? <UserCard
+                  _id={user._id}
+                  displayName={user.displayName}
+                  username={user.username}
+                  avatar={user.avatar}
+                />
+                : null
+              }
               <DialogFooter>
                 <DialogClose asChild>
                   <Button variant="outline">Cancel</Button>
