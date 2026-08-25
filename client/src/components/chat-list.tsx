@@ -15,8 +15,8 @@ import {
 } from "@/components/ui/dialog"
 import { UserRoundPlus, LogOut, Bell } from "lucide-react"
 
-import axios from "axios"
-import { data, useNavigate } from "react-router"
+import { api as axios } from "@/lib/api"
+import { useNavigate } from "react-router"
 import { useAuth } from "@/context/AuthContext"
 
 import ChatItem, { type ChatItemData } from "./chat-item"
@@ -132,10 +132,9 @@ const ChatList = ({
 
   const handleLogout = async () => {
     try {
-      // Call server logout route (server expects cookies)
-      await axios.post('/api/v1/users/logout', {}, { withCredentials: true })
+      await axios.post('/users/logout', {})
     }
-    catch(e) {
+    catch (e) {
       console.log('Logout request failed', e)
     }
     // Clear client auth state regardless of server response
@@ -145,7 +144,7 @@ const ChatList = ({
 
   const handleSearchUsers = async () => {
     if (!usernameInput) return
-    const res = await axios.get(`/api/v1/users/search?username=${usernameInput}`)
+    const res = await axios.get(`/users/search?username=${usernameInput}`)
     const data = res.data.data
     if (data._id == "") return
     setUser({
@@ -230,7 +229,7 @@ const ChatList = ({
             />
           ))}
         </div>
-        
+
         <Dialog>
           <form>
             <DialogTrigger asChild>

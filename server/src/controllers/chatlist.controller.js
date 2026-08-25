@@ -27,15 +27,15 @@ export const addChat = asyncHandler(async (req, res) => {
   })
 
   return res
-  .status(200)
-  .json(
-    new ApiResponse(200, updatedChatlist, "Chat added to chatlist successfully")
-  )
+    .status(200)
+    .json(
+      new ApiResponse(200, updatedChatlist, "Chat added to chatlist successfully")
+    )
 })
 
 export const removeChat = asyncHandler(async (req, res) => {
   const { chatId } = req.body
-  
+
   if (!chatId) {
     throw new ApiError("ChatId is required")
   }
@@ -62,7 +62,13 @@ export const removeChat = asyncHandler(async (req, res) => {
 })
 
 export const getChats = asyncHandler(async (req, res) => {
-  const chatlist = await Chatlist.findOne({ userId: req.user._id }).select('chats')
+  const chatlist = await Chatlist.findOne({ userId: req.user._id }).populate({
+    path: 'chats',
+    populate: {
+      path: 'lastMessage participants',
+      select: 'content username avatar displayName'
+    }
+  })
 
   return res.status(200).json(
     new ApiResponse(200, chatlist, "chats fetched")

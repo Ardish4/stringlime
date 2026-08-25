@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { useState } from "react"
-import axios from 'axios'
+import { api as axios } from '@/lib/api'
 import { useNavigate, Link } from "react-router"
 
 const SignupForm = ({
@@ -23,10 +23,10 @@ const SignupForm = ({
   ...props
 }: React.ComponentProps<"div">) => {
   const navigate = useNavigate()
-  const [ username, setUsername ] = useState('')
-  const [ email, setEmail ] = useState('')
-  const [ password, setPassword ] = useState('')
-  const [ confirmPassword, setConfirmPassword ] = useState('')
+  const [username, setUsername] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
 
   const handleSubmit = async () => {
     try {
@@ -34,8 +34,8 @@ const SignupForm = ({
         alert("Passwords do not match!")
         return
       }
-      
-      await axios.post("/api/v1/users/register", {
+
+      await axios.post("/users/register", {
         username: username,
         email: email,
         password: password

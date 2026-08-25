@@ -5,6 +5,7 @@ import Chat from './models/chat.model.js'
 import Message from './models/message.model.js'
 
 let io
+const onlineUsers = new Map()
 
 export const initializeSocket = (server) => {
   io = new Server(server, {
@@ -48,8 +49,20 @@ export const initializeSocket = (server) => {
   io.on('connection', (socket) => {
     console.log(`⚡ User connected: ${socket.user.username} (${socket.id})`)
 
+    const userId = socket.user._id.toString()
+
+    // Add to online users
+    onlineUsers.set(userId, (onlineUsers.get(userId) || 0) + 1)
+
+    if (onlineUsers.get(userId) === 1) {
+      io.emit('user_online', userId)
+    }
+
+    // Send initial list of online users
+    socket.emit('online_users', Array.from(onlineUsers.keys()))
+
     // Join a personal room for targeted user events/notifications
-    socket.join(socket.user._id.toString())
+    socket.join(userId)
 
     // Join a specific chat room (Direct Message or Group Chat)
     socket.on('join_chat', (chatId) => {
@@ -121,6 +134,15 @@ export const initializeSocket = (server) => {
     // Handle Disconnect
     socket.on('disconnect', () => {
       console.log(`🔥 User disconnected: ${socket.user.username}`)
+
+      const userId = socket.user._id.toString()
+      const count = (onlineUsers.get(userId) || 1) - 1
+      if (count <= 0) {
+        onlineUsers.delete(userId)
+        io.emit('user_offline', userId)
+      } else {
+        onlineUsers.set(userId, count)
+      }
     })
   })
 

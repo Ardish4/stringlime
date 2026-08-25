@@ -1,11 +1,11 @@
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from './ui/button'
 import { Plus } from 'lucide-react'
-import axios from 'axios'
+import { api as axios } from '@/lib/api'
 
 const UserCard = (props: any) => {
   const handleSendRequest = async () => {
-    await axios.post("/api/v1/requests/send", {
+    await axios.post("/requests/send", {
       recipientUsername: props.username
     })
   }

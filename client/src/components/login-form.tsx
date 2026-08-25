@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
@@ -12,11 +11,10 @@ import {
   FieldDescription,
   FieldGroup,
   FieldLabel,
-  FieldSeparator,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { useState } from "react"
-import axios from "axios"
+import { api as axios } from "@/lib/api"
 import { useNavigate } from "react-router"
 import { useAuth } from "@/context/AuthContext"
 
@@ -26,15 +24,15 @@ const LoginForm = ({
 }: React.ComponentProps<"div">) => {
   const navigate = useNavigate()
   const auth = useAuth()
-  const [ email, setEmail ] = useState('')
-  const [ password, setPassword ] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
 
   const handleSubmit = async () => {
     try {
-      const res = await axios.post("/api/v1/users/login", {
+      const res = await axios.post("/users/login", {
         email,
         password,
-      }, { withCredentials: true })
+      })
 
       const token = res?.data?.data?.accessToken
       if (token) {
@@ -60,7 +58,8 @@ const LoginForm = ({
         <CardContent>
           <form method="POST" onSubmit={(e) => {
             e.preventDefault();
-            handleSubmit()}
+            handleSubmit()
+          }
           }>
             <FieldGroup>
               {/* <Field>

@@ -2,14 +2,6 @@ import { ArrowLeft, EllipsisVertical } from "lucide-react"
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { Button } from "@/components/ui/button"
-import {
   Sheet,
   SheetTrigger,
   SheetContent,
@@ -17,7 +9,6 @@ import {
   SheetFooter,
   SheetTitle,
   SheetDescription,
-  SheetClose,
 } from "@/components/ui/sheet"
 import { Message, MessageContent } from "@/components/ui/message"
 import { Bubble, BubbleContent } from "@/components/ui/bubble"
@@ -43,66 +34,35 @@ export type ChatThread = {
 type MessageSectionProps = {
   activeThread: ChatThread
   onBack?: () => void
+  onSendMessage?: (text: string) => void
+  isTyping?: string | null
+  onTyping?: () => void
+  onStopTyping?: () => void
 }
 
-const messages: ChatMessage[] = [
-  {
-    id: "1",
-    text: "Hey, how's it going?",
-    fromMe: false,
-    timestamp: "2023-08-01T10:00:00Z",
-  },
-  {
-    id: "2",
-    text: "It's going well, thanks for asking!",
-    fromMe: true,
-    timestamp: "2023-08-01T10:02:00Z",
-  },
-  {
-    id: "3",
-    text: "What about you?",
-    fromMe: false,
-    timestamp: "2023-08-01T10:03:00Z",
-  },
-  {
-    id: "4",
-    text: "I'm doing great! Just working on a new project.",
-    fromMe: true,
-    timestamp: "2023-08-01T10:05:00Z",
-  },
-  {
-    id: "5",
-    text: "That's awesome! What kind of project is it?",
-    fromMe: false,
-    timestamp: "2023-08-01T10:06:00Z",
-  },
-  {
-    id: "6",
-    text: "It's a web application for managing tasks and projects.",
-    fromMe: true,
-    timestamp: "2023-08-01T10:08:00Z",
-  },
-  {
-    id: "7",
-    text: "Sounds interesting! I'd love to see it when it's ready.",
-    fromMe: false,
-    timestamp: "2023-08-01T10:09:00Z",
-  },
-  {
-    id: "8",
-    text: "Absolutely! I'll send you a link once it's live.",
-    fromMe: true,
-    timestamp: "2023-08-01T10:10:00Z",
-  },
-  {
-    id: "9",
-    text: "Great! Looking forward to it.",
-    fromMe: false,
-    timestamp: "2023-08-01T10:11:00Z",
-  }
-]
 
-const MessageSection = ({ activeThread, onBack }: MessageSectionProps) => {
+import { useState, useRef } from "react"
+import { Button } from "@/components/ui/button"
+
+const MessageSection = ({ activeThread, onBack, onSendMessage, isTyping, onTyping, onStopTyping }: MessageSectionProps) => {
+  const [inputText, setInputText] = useState("")
+  const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const handleSend = () => {
+    if (!inputText.trim()) return
+    onSendMessage?.(inputText)
+    setInputText("")
+  }
+  const handleInputChange = (e: any) => {
+    setInputText(e.target.value)
+    onTyping?.()
+
+    if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current)
+    typingTimeoutRef.current = setTimeout(() => {
+      onStopTyping?.()
+    }, 2000)
+  }
+
   return (
     <div className="flex h-full min-h-0 w-full flex-col overflow-hidden">
       <header className="flex items-center gap-3 border-b border-border/60 bg-transparent px-4 py-3 backdrop-blur sm:px-6">
@@ -151,7 +111,7 @@ const MessageSection = ({ activeThread, onBack }: MessageSectionProps) => {
       <ScrollArea className="min-h-0 flex-1 bg-transparent p-4 sm:p-6">
         <div className="space-y-4">
           <div className="flex w-full flex-col gap-4 ">
-            {messages.map((message) => (
+            {activeThread.messages?.map((message) => (
               <Message align={message.fromMe ? "end" : "start"} key={message.id}>
                 {/* <MessageAvatar>
                   <Avatar>
@@ -166,12 +126,14 @@ const MessageSection = ({ activeThread, onBack }: MessageSectionProps) => {
                 </MessageContent>
               </Message>
             ))}
-            
-            {/* <Marker role="status">
-              <MarkerContent className="shimmer">
-                <span className="font-medium">Oliver</span> is typing...
-              </MarkerContent>
-            </Marker> */}
+
+            {isTyping && (
+              <Marker role="status">
+                <MarkerContent className="shimmer">
+                  <span className="font-medium">{isTyping}</span> is typing...
+                </MarkerContent>
+              </Marker>
+            )}
           </div>
         </div>
         <ScrollBar orientation="vertical" />
@@ -183,8 +145,16 @@ const MessageSection = ({ activeThread, onBack }: MessageSectionProps) => {
             type="text"
             className="flex-1 bg-transparent px-2 py-1 text-sm outline-none placeholder:text-muted-foreground"
             placeholder="Type a message..."
+            value={inputText}
+            onChange={handleInputChange}
+            onKeyDown={e => {
+              if (e.key === "Enter") handleSend()
+            }}
           />
-          <button className="rounded-full bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition hover:bg-primary/90">
+          <button
+            onClick={handleSend}
+            className="rounded-full bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition hover:bg-primary/90"
+          >
             Send
           </button>
         </div>

@@ -2,21 +2,20 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "./ui/button"
 import { Check, X, Loader } from "lucide-react"
 import { useEffect, useState } from "react"
-import axios from "axios"
+import { api as axios } from "@/lib/api"
 
 const FriendRequest = () => {
-  const [ requests, setRequests ] = useState([])
-  const [ loading, setLoading ] = useState(true)
-  const [ processingIds, setProcessingIds ] = useState<string[]>([])
+  const [requests, setRequests] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [processingIds, setProcessingIds] = useState<string[]>([])
 
   useEffect(() => {
     const fetchRequests = async () => {
       try {
         setLoading(true)
-        const res = await axios.get("/api/v1/requests/pending")
+        const res = await axios.get("/requests/pending")
         const data = Array.isArray(res?.data?.data) ? res.data.data : []
         setRequests(data)
-        console.log(data)
         setLoading(false)
       } catch (err) {
         console.error(err)
@@ -32,7 +31,7 @@ const FriendRequest = () => {
   const handleAcceptRequest = async (requestId: string) => {
     startProcessing(requestId)
     try {
-      await axios.post('/api/v1/requests/accept', { requestId })
+      await axios.post('/requests/accept', { requestId })
       setRequests(prev => prev.filter((r: any) => r._id !== requestId))
     } catch (err) {
       console.error('Accept error', err)
@@ -44,7 +43,7 @@ const FriendRequest = () => {
   const handleRejectRequest = async (requestId: string) => {
     startProcessing(requestId)
     try {
-      await axios.post('/api/v1/requests/reject', { requestId })
+      await axios.post('/requests/reject', { requestId })
       setRequests(prev => prev.filter((r: any) => r._id !== requestId))
     } catch (err) {
       console.error('Reject error', err)

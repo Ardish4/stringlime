@@ -49,13 +49,15 @@ export const getPendingRequest = asyncHandler(async (req, res) => {
     status: 'pending',
     recipient: req.user._id
   }).select('_id sender')
-  .populate('sender', 'username avatar displayName')
-  .populate('recipient', 'username avatar displayName')
+    .populate('sender', 'username avatar displayName')
+    .populate('recipient', 'username avatar displayName')
 
   return res.status(200).json(
     new ApiResponse(200, pendingRequests, "Pending requests fetched")
   )
 })
+
+import Chatlist from '../models/chatlist.model.js'
 
 export const acceptFriendRequest = asyncHandler(async (req, res) => {
   const { requestId } = req.body
@@ -84,8 +86,37 @@ export const acceptFriendRequest = asyncHandler(async (req, res) => {
   friendRequest.status = 'accepted'
   await friendRequest.save()
 
+  // Auto-create a DM chat for them
+  let existingChat = await Chat.findOne({
+    isGroup: false,
+    $and: [
+      { participants: { $elemMatch: { $eq: friendRequest.sender } } },
+      { participants: { $elemMatch: { $eq: friendRequest.recipient } } }
+    ]
+  })
+
+  if (!existingChat) {
+    existingChat = await Chat.create({
+      isGroup: false,
+      participants: [friendRequest.sender, friendRequest.recipient]
+    })
+  }
+
+  // Add the chat to both users' chatlists
+  await Chatlist.findOneAndUpdate(
+    { userId: friendRequest.sender },
+    { $addToSet: { chats: existingChat._id } },
+    { upsert: true }
+  )
+
+  await Chatlist.findOneAndUpdate(
+    { userId: friendRequest.recipient },
+    { $addToSet: { chats: existingChat._id } },
+    { upsert: true }
+  )
+
   return res.status(200).json(
-    new ApiResponse(200, friendRequest, "Friend request accepted")
+    new ApiResponse(200, friendRequest, "Friend request accepted and chat created")
   )
 })
 
