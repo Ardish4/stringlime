@@ -31,6 +31,7 @@ export type ChatThread = {
   initials: string
   avatar?: string
   online: boolean
+  lastSeen?: string
   isBlocked?: boolean
   messages: ChatMessage[]
 }
@@ -50,9 +51,31 @@ import { useState, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import { api as axios } from "@/lib/api"
 
+const formatLastSeen = (value?: string) => {
+  if (!value) return "Last active recently"
+
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return "Last active recently"
+
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date)
+}
+
 const MessageSection = ({ activeThread, onBack, onSendMessage, isTyping, onTyping, onStopTyping, onBlockStatusChange }: MessageSectionProps) => {
   const [inputText, setInputText] = useState("")
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const statusText = activeThread.online
+    ? activeThread.lastSeen
+      ? `Online • last seen ${formatLastSeen(activeThread.lastSeen)}`
+      : "Online"
+    : activeThread.lastSeen
+      ? `Last seen ${formatLastSeen(activeThread.lastSeen)}`
+      : "Last active recently"
 
   const handleBlockToggle = async () => {
     try {
@@ -97,7 +120,7 @@ const MessageSection = ({ activeThread, onBack, onSendMessage, isTyping, onTypin
           </Avatar>
           <div>
             <p className="font-semibold">{activeThread.name}</p>
-            <p className="text-sm text-muted-foreground">{activeThread.online ? "Online • last seen now" : "Last active recently"}</p>
+            <p className="text-sm text-muted-foreground">{statusText}</p>
           </div>
         </div>
 

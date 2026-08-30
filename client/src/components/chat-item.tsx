@@ -19,6 +19,18 @@ type ChatItemProps = ChatItemData & {
   onClick?: () => void
 }
 
+const formatChatTimestamp = (value?: string) => {
+  if (!value) return ""
+
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+
+  return new Intl.DateTimeFormat("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date)
+}
+
 const ChatItem = ({
   name,
   message,
@@ -39,6 +51,8 @@ const ChatItem = ({
       .slice(0, 2)
       .join("")
       .toUpperCase()
+
+  const formattedTime = formatChatTimestamp(timestamp)
 
   return (
     <button
@@ -64,7 +78,7 @@ const ChatItem = ({
         <div className="flex items-start justify-between gap-2">
           <p className="truncate font-semibold text-foreground">{name}</p>
           <span className={cn("text-[11px] font-medium", muted ? "text-muted-foreground" : "text-muted-foreground/90")}> 
-            {timestamp}
+            {formattedTime}
           </span>
         </div>
 

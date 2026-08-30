@@ -127,12 +127,14 @@ const Home = () => {
     let username: string | undefined = undefined
     let avatar: string | undefined = undefined
     let online = false
+    let lastSeen: string | undefined = chat.updatedAt || chat.lastMessage?.createdAt
     if (!chat.isGroup && chat.participants?.length > 0) {
       const otherParticipant = chat.participants.find((p: any) => p?._id !== myId) || chat.participants[0]
       title = otherParticipant?.displayName || otherParticipant?.username || "Unknown"
       username = otherParticipant?.username
       avatar = otherParticipant?.avatar
       online = otherParticipant ? onlineUsers.has(otherParticipant._id) : false
+      lastSeen = otherParticipant?.lastSeen || chat.updatedAt || chat.lastMessage?.createdAt
     }
 
     const initials = (title || "CH").substring(0, 2).toUpperCase()
@@ -144,6 +146,7 @@ const Home = () => {
       avatar,
       initials,
       online,
+      lastSeen,
       isBlocked: chat.block || false,
       messages: msgs.map(m => ({
         id: m._id,
