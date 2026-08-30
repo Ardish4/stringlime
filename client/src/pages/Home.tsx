@@ -124,20 +124,27 @@ const Home = () => {
     if (!chat) return null
 
     let title = chat.name || "Chat"
+    let username: string | undefined = undefined
+    let avatar: string | undefined = undefined
     let online = false
     if (!chat.isGroup && chat.participants?.length > 0) {
       const otherParticipant = chat.participants.find((p: any) => p?._id !== myId) || chat.participants[0]
       title = otherParticipant?.displayName || otherParticipant?.username || "Unknown"
+      username = otherParticipant?.username
+      avatar = otherParticipant?.avatar
       online = otherParticipant ? onlineUsers.has(otherParticipant._id) : false
     }
 
     const initials = (title || "CH").substring(0, 2).toUpperCase()
     const msgs = messagesMap[selectedChatId] || []
-
     return {
+      id: chat._id,
       name: title,
+      username,
+      avatar,
       initials,
       online,
+      isBlocked: chat.block || false,
       messages: msgs.map(m => ({
         id: m._id,
         text: m.content,
@@ -198,9 +205,12 @@ const Home = () => {
             activeThread={activeThread}
             onBack={() => setSelectedChatId(null)}
             onSendMessage={handleSendMessage}
-            isTyping={typingUsers[selectedChatId] || null}
+            isTyping={typingUsers[selectedChatId as string] || null}
             onTyping={handleTyping}
             onStopTyping={handleStopTyping}
+            onBlockStatusChange={(chatId, blocked) => {
+              setChatsData(prev => prev.map(c => c._id === chatId ? { ...c, block: blocked } : c))
+            }}
           />
         ) : (
           <div className="flex h-full items-center justify-center text-muted-foreground/50">

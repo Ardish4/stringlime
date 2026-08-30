@@ -70,7 +70,7 @@ export const blockDM = asyncHandler(async (req, res) => {
       $set: { block: true }
     },
     {
-      new: true
+      returnDocument: "after"
     }
   )
 
@@ -92,7 +92,7 @@ export const unblockDM = asyncHandler(async (req, res) => {
       $set: { block: false }
     },
     {
-      new: true
+      returnDocument: "after"
     }
   )
 
@@ -142,7 +142,7 @@ export const addMembers = asyncHandler(async (req, res) => {
         participants: { $each: memberIds }
       }
     },
-    { new: true }
+    { returnDocument: "after" }
   )
   .populate('participants', 'name avatar email')
   .populate('groupAdmin', 'name avatar email')
@@ -227,7 +227,7 @@ export const removeMember = asyncHandler(async (req, res) => {
       $pull: { participants: memberId },
       $set: { groupAdmin: updatedAdmin }
     },
-    { new: true }
+    { returnDocument: "after" }
   )
     .populate('participants', 'name avatar email')
     .populate('groupAdmin', 'name avatar email')

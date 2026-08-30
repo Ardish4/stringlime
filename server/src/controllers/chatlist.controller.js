@@ -17,7 +17,7 @@ export const addChat = asyncHandler(async (req, res) => {
   const updatedChatlist = await Chatlist.findOneAndUpdate(
     { userId: req.user._id },
     { $addToSet: { chats: chatId } },
-    { new: true, upsert: true }
+    { returnDocument: "after", upsert: true }
   ).populate({
     path: 'chats',
     populate: {
@@ -43,7 +43,7 @@ export const removeChat = asyncHandler(async (req, res) => {
   const updatedChatlist = await Chatlist.findOneAndUpdate(
     { userId: req.user._id },
     { $pull: { chats: chatId } },
-    { new: true }
+    { returnDocument: "after" }
   ).populate({
     path: 'chats',
     populate: {

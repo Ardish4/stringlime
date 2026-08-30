@@ -1,29 +1,40 @@
 import { useState } from "react"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
 import { Info } from 'lucide-react'
 import { Button } from "@/components/ui/button"
 
-const ProfileSection = () => {
+type ProfileSectionProps = {
+  name?: string
+  username?: string
+  initials?: string
+  avatar?: string
+}
+
+const ProfileSection = ({ name = "Unknown", username, initials = "??", avatar }: ProfileSectionProps) => {
   const [copied, setCopied] = useState(false);
-  const username = "@john_doe";
+  const displayUsername = username ? `@${username}` : "";
+
   return (
     <div className="flex flex-col justify-center items-center">
       <Avatar className="shadow-sm w-24 h-24">
-        <AvatarFallback>JD</AvatarFallback>
+        {avatar ? <AvatarImage src={avatar} alt={name || "User"} /> : null}
+        <AvatarFallback>{initials}</AvatarFallback>
       </Avatar>
-      <p className="font-bold text-base mt-3">John Doe</p>
+      <p className="font-bold text-base mt-3">{name}</p>
       <Tooltip>
         <TooltipTrigger asChild>
           <Button
             className="font-mono text-sm text-muted-foreground bg-accent px-3 py-1 mt-2 rounded-full"
+            disabled={!username}
             onClick={async () => {
-              await navigator.clipboard.writeText(username)
+              if (!displayUsername) return;
+              await navigator.clipboard.writeText(displayUsername)
               setCopied(true)
               setTimeout(() => setCopied(false), 2000)
             }
-          }>
-            @john_doe
+            }>
+            {displayUsername || "No username"}
           </Button>
         </TooltipTrigger>
         <TooltipContent side="bottom">

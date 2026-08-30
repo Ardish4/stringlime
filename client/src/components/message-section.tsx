@@ -25,9 +25,13 @@ export type ChatMessage = {
 }
 
 export type ChatThread = {
+  id: string
   name: string
+  username?: string
   initials: string
+  avatar?: string
   online: boolean
+  isBlocked?: boolean
   messages: ChatMessage[]
 }
 
@@ -38,15 +42,27 @@ type MessageSectionProps = {
   isTyping?: string | null
   onTyping?: () => void
   onStopTyping?: () => void
+  onBlockStatusChange?: (chatId: string, blocked: boolean) => void
 }
 
 
 import { useState, useRef } from "react"
 import { Button } from "@/components/ui/button"
+import { api as axios } from "@/lib/api"
 
-const MessageSection = ({ activeThread, onBack, onSendMessage, isTyping, onTyping, onStopTyping }: MessageSectionProps) => {
+const MessageSection = ({ activeThread, onBack, onSendMessage, isTyping, onTyping, onStopTyping, onBlockStatusChange }: MessageSectionProps) => {
   const [inputText, setInputText] = useState("")
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const handleBlockToggle = async () => {
+    try {
+      const endpoint = activeThread.isBlocked ? '/chat/unblock' : '/chat/block'
+      await axios.post(endpoint, { chatId: activeThread.id })
+      onBlockStatusChange?.(activeThread.id, !activeThread.isBlocked)
+    } catch (e) {
+      console.error(e)
+    }
+  }
 
   const handleSend = () => {
     if (!inputText.trim()) return
@@ -99,10 +115,20 @@ const MessageSection = ({ activeThread, onBack, onSendMessage, isTyping, onTypin
                 View profile details and quick actions for this conversation.
               </SheetDescription>
             </SheetHeader>
-            <ProfileSection />
+            <ProfileSection
+              name={activeThread.name}
+              username={activeThread.username}
+              initials={activeThread.initials}
+              avatar={activeThread.avatar}
+            />
             <SheetFooter>
               <Separator />
-              <Button variant="destructive">Block</Button>
+              <Button
+                variant={activeThread.isBlocked ? "outline" : "destructive"}
+                onClick={handleBlockToggle}
+              >
+                {activeThread.isBlocked ? "Unblock" : "Block"}
+              </Button>
             </SheetFooter>
           </SheetContent>
         </Sheet>
@@ -143,17 +169,19 @@ const MessageSection = ({ activeThread, onBack, onSendMessage, isTyping, onTypin
         <div className="flex items-center gap-2 rounded-full border border-border bg-background/90 px-3 py-2 shadow-sm">
           <input
             type="text"
-            className="flex-1 bg-transparent px-2 py-1 text-sm outline-none placeholder:text-muted-foreground"
-            placeholder="Type a message..."
+            className="flex-1 bg-transparent px-2 py-1 text-sm outline-none disabled:opacity-50 placeholder:text-muted-foreground"
+            placeholder={activeThread.isBlocked ? "Chat is blocked" : "Type a message..."}
             value={inputText}
             onChange={handleInputChange}
+            disabled={activeThread.isBlocked}
             onKeyDown={e => {
               if (e.key === "Enter") handleSend()
             }}
           />
           <button
             onClick={handleSend}
-            className="rounded-full bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition hover:bg-primary/90"
+            disabled={activeThread.isBlocked || !inputText.trim()}
+            className="rounded-full bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition hover:bg-primary/90 disabled:opacity-50 disabled:pointer-events-none"
           >
             Send
           </button>

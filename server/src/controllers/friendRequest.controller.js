@@ -75,12 +75,12 @@ export const acceptFriendRequest = asyncHandler(async (req, res) => {
   await User.findByIdAndUpdate(
     friendRequest.sender,
     { $addToSet: { friends: friendRequest.recipient } },
-    { new: true }
+    { returnDocument: "after" }
   )
   await User.findByIdAndUpdate(
     friendRequest.recipient,
     { $addToSet: { friends: friendRequest.sender } },
-    { new: true }
+    { returnDocument: "after" }
   )
 
   friendRequest.status = 'accepted'
